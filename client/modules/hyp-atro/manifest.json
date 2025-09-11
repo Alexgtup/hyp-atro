@@ -1,0 +1,5 @@
+{
+  "name": "hyp-atro",
+  "version": "0.1.0",
+  "entry": "hyp-atro:hello"
+}

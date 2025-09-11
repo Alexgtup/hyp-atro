@@ -1,0 +1,24 @@
+{
+  "name": "sbz/hyp-atro",
+  "description": "Hyp Atro module for Espo/Atro",
+  "license": "MIT",
+  "type": "library",
+  "autoload": {
+    "psr-4": {
+      "Sbz\\HypAtro\\": "app/AtroModules/HypAtro/"
+    }
+  },
+  "scripts": {
+    "post-install-cmd": [
+      "php tools/install.php install"
+    ],
+    "post-update-cmd": [
+      "php tools/install.php update"
+    ],
+    "pre-uninstall-cmd": [
+      "php tools/install.php uninstall"
+    ]
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true
+}
