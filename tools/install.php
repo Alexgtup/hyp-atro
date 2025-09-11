@@ -1,10 +1,7 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Устанавливает/обновляет/удаляет файлы пакета в корневом проекте Espo/Atro.
- * Используется из composer scripts.
- */
+
 
 function rrmdir(string $path): void {
     if (!file_exists($path)) return;
@@ -38,19 +35,16 @@ function rcopy(string $src, string $dst): void {
 function linkOrCopy(string $src, string $dst): void {
     if (file_exists($dst) || is_link($dst)) return;
     @mkdir(dirname($dst), 0775, true);
-    // На macOS/Linux предпочитаем симлинк, если разрешён.
     if (DIRECTORY_SEPARATOR !== '\\') {
         if (@symlink($src, $dst)) return;
     }
-    // Фоллбек — рекурсивная копия.
     rcopy($src, $dst);
 }
 
 $action = $argv[1] ?? 'install';
 
-$pkgDir     = dirname(__DIR__);             // .../vendor/sbz/hyp-atro
-$projectDir = dirname($pkgDir, 3);          // корень проекта (на уровень выше vendor)
-
+$pkgDir     = dirname(__DIR__);           
+$projectDir = dirname($pkgDir, 3);        
 $appSrc    = $pkgDir . '/app/AtroModules/HypAtro';
 $clientSrc = $pkgDir . '/client/modules/hyp-atro';
 
