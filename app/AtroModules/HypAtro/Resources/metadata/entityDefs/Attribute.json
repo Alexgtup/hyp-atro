@@ -1,0 +1,12 @@
+{
+    "relationships": {
+      "productGroups": {
+        "type": "manyToMany",
+        "entity": "ProductGroup",
+        "foreign": "attributes",
+        "relationName": "ProductGroupAttribute",
+        "audited": true
+      }
+    }
+  }
+  
