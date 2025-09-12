@@ -8,11 +8,11 @@
     },
     "attributes": {
       "relationFields": [
-        "isInherited",         
-        "inheritedFrom",       
-        "inheritedFromId",    
-        "panel",             
-        "sortOrder"        
+        "isInherited",
+        "inheritedFrom",
+        "inheritedFromId",
+        "panel",
+        "sortOrder"
       ]
     }
   }

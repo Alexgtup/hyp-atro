@@ -5,10 +5,12 @@
         "entity": "Attribute",
         "relationName": "ProductGroupAttribute",
         "audited": true,
-        "relationFields": [
-          "panel",
-          "sortOrder"
-        ]
+        "relationFields": ["panel", "sortOrder"]
+      },
+      "products": {
+        "type": "manyToMany",
+        "entity": "Product",
+        "relationName": "ProductProductGroup"
       }
     }
   }
