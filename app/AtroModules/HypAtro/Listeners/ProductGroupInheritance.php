@@ -6,6 +6,13 @@ namespace Sbz\HypAtro\Listeners;
 use Espo\Core\Hook\Hook;
 use Espo\ORM\Entity;
 
+/**
+ * Mirrors classification behavior for Product Group:
+ * - when a Product is related to a ProductGroup, the group's Attributes are attached
+ *   to the Product with proper relationFields (panel, sortOrder) and inheritance flags;
+ * - when unrelating, cleans up only attributes that came exclusively from that group;
+ * - when attributes of a ProductGroup change, rebuilds inheritance for all linked products.
+ */
 class ProductGroupInheritance extends Hook
 {
     /* -------------------- Product side -------------------- */
@@ -17,6 +24,7 @@ class ProductGroupInheritance extends Hook
             return;
         }
 
+        // Rebuild for all products if group->attributes changed
         if ($entity->getEntityType() === 'ProductGroup' && ($options['link'] ?? null) === 'attributes') {
             $this->onGroupAttributesChanged($entity);
         }
@@ -29,6 +37,7 @@ class ProductGroupInheritance extends Hook
             return;
         }
 
+        // Rebuild for all products if group->attributes changed
         if ($entity->getEntityType() === 'ProductGroup' && ($options['link'] ?? null) === 'attributes') {
             $this->onGroupAttributesChanged($entity);
         }
@@ -38,72 +47,73 @@ class ProductGroupInheritance extends Hook
 
     private function attachGroupToProduct(Entity $product, ?Entity $group): void
     {
-        if (!$group instanceof Entity)
+        if (!$group instanceof Entity) {
             return;
+        }
 
         $em = $this->getEntityManager();
         $rm = $this->getRelationManager();
 
-        // Group attributes with relationFields (panel, sortOrder)
+        // Attributes of the group with relationFields (panel, sortOrder)
         $groupAttributes = $em->getRepository('Attribute')->findRelated($group, 'attributes');
 
-        // Already linked attributes for the product (to avoid duplication)
+        // Already linked to the product (avoid duplicates)
         $existingIds = $em->getRepository('Attribute')->findRelatedIds($product, 'attributes');
 
         foreach ($groupAttributes as $attr) {
             $attrId = $attr->id;
+
+            $relationData = [
+                'isInherited'     => true,
+                'inheritedFrom'   => 'productGroup',
+                'inheritedFromId' => $group->id,
+                // take panel & sortOrder from ProductGroup->attributes link
+                'panel'           => $attr->get('panel'),
+                'sortOrder'       => $attr->get('sortOrder'),
+            ];
+
             if (in_array($attrId, $existingIds, true)) {
-                // If there is already a record, mark it as inherited from the group (without breaking someone else's source)
-                $rm->updateRelation($product, 'attributes', $attr, [
-                    'isInherited' => true,
-                    'inheritedFrom' => 'productGroup',
-                    'inheritedFromId' => $group->id,
-                    // Переносим панель и порядок из связи группы
-                    'panel' => $attr->get('panel'),
-                    'sortOrder' => $attr->get('sortOrder')
-                ]);
+                // attribute already linked to product — update inheritance labels & UI order/panel
+                $rm->updateRelation($product, 'attributes', $attr, $relationData);
                 continue;
             }
 
-            // Create a relationship like classification: with relationFields
-            $rm->relate($product, 'attributes', $attr, [
-                'isInherited' => true,
-                'inheritedFrom' => 'productGroup',
-                'inheritedFromId' => $group->id,
-                'panel' => $attr->get('panel'),
-                'sortOrder' => $attr->get('sortOrder')
-            ]);
+            // brand-new relation (behaves like classification)
+            $rm->relate($product, 'attributes', $attr, $relationData);
         }
     }
 
     private function detachGroupFromProduct(Entity $product, ?Entity $group): void
     {
-        if (!$group instanceof Entity)
+        if (!$group instanceof Entity) {
             return;
+        }
 
         $em = $this->getEntityManager();
         $rm = $this->getRelationManager();
 
-        // Attributes that came from this group
+        // Attributes linked to this group
         $attrIdsFromThisGroup = $em->getRepository('Attribute')->findRelatedIds($group, 'attributes');
-        if (!$attrIdsFromThisGroup)
+        if (!$attrIdsFromThisGroup) {
             return;
+        }
 
-        // Attributes that also come from other sources (other groups or classifications)
+        // Attributes still coming from other sources (other groups / classifications)
         $keepIds = [];
 
         // other groups
         $otherGroups = $em->getRepository('ProductGroup')->findRelated($product, 'productGroups');
         foreach ($otherGroups as $g) {
-            if ($g->id === $group->id)
+            if ($g->id === $group->id) {
                 continue;
+            }
             $keepIds = array_merge(
                 $keepIds,
                 $em->getRepository('Attribute')->findRelatedIds($g, 'attributes')
             );
         }
 
-        // classification (if you use it)
+        // classification (optional, if used in the project)
         if ($em->hasRepository('Classification')) {
             $classes = $em->getRepository('Classification')->findRelated($product, 'classifications');
             foreach ($classes as $c) {
@@ -113,42 +123,40 @@ class ProductGroupInheritance extends Hook
                 );
             }
         }
+
         $keepIds = array_unique($keepIds);
 
         foreach ($attrIdsFromThisGroup as $attrId) {
-            if (in_array($attrId, $keepIds, true)) {
-                // there is another source - we just remove "our" trace:
-                $attr = $em->getEntity('Attribute', $attrId);
-                if ($attr) {
-                    $rm->updateRelation($product, 'attributes', $attr, [
-                        // reset only the labels of our source
-                        'isInherited' => null,
-                        'inheritedFrom' => null,
-                        'inheritedFromId' => null
-                    ]);
-                }
+            $attr = $em->getEntity('Attribute', $attrId);
+            if (!$attr) {
                 continue;
             }
 
-
-            // there are no more sources - unlink completely
-            $attr = $em->getEntity('Attribute', $attrId);
-            if ($attr) {
-                $rm->unrelate($product, 'attributes', $attr);
+            if (in_array($attrId, $keepIds, true)) {
+                // there is another source — drop only our inheritance labels
+                $rm->updateRelation($product, 'attributes', $attr, [
+                    'isInherited'     => null,
+                    'inheritedFrom'   => null,
+                    'inheritedFromId' => null,
+                ]);
+                continue;
             }
+
+            // no more sources — unlink completely
+            $rm->unrelate($product, 'attributes', $attr);
         }
     }
 
     private function onGroupAttributesChanged(Entity $group): void
     {
-
-        // when the list of attributes in a group has changed, we rebuild the inheritance for all its products
+        // When group's attribute set changes, rebuild inheritance for all its products
         $em = $this->getEntityManager();
-        $products = $em->getRepository('Product')->findRelated($group, 'products'); // link name may differ
+        $products = $em->getRepository('Product')->findRelated($group, 'products');
+
         foreach ($products as $product) {
-            // First, we remove the trace from this group...
+            // remove old trace from this group...
             $this->detachGroupFromProduct($product, $group);
-            // ...and then reapply (in case of adding/moving panels/order)
+            // ...and apply again (handles add/remove/move + panel/order changes)
             $this->attachGroupToProduct($product, $group);
         }
     }
