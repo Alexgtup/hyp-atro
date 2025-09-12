@@ -5,7 +5,7 @@
   "type": "library",
   "autoload": {
     "psr-4": {
-      "Sbz\\HypAtro\\": "app/AtroModules/HypAtro/"
+      "Sbz\\HypAtro\\": "app/"
     }
   },
   "scripts": {

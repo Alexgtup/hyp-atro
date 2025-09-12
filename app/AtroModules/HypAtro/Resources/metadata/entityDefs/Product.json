@@ -1,0 +1,19 @@
+{
+  "relationships": {
+    "productGroups": {
+      "type": "manyToMany",
+      "entity": "ProductGroup",
+      "relationName": "ProductProductGroup",
+      "audited": true
+    },
+    "attributes": {
+      "relationFields": [
+        "isInherited",         
+        "inheritedFrom",       
+        "inheritedFromId",    
+        "panel",             
+        "sortOrder"        
+      ]
+    }
+  }
+}

@@ -3,9 +3,12 @@
       "attributes": {
         "type": "manyToMany",
         "entity": "Attribute",
-        "foreign": "productGroups",
         "relationName": "ProductGroupAttribute",
-        "audited": true
+        "audited": true,
+        "relationFields": [
+          "panel",
+          "sortOrder"
+        ]
       }
     }
   }

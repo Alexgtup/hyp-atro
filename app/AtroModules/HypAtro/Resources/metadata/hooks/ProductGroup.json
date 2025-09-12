@@ -1,0 +1,11 @@
+{
+    "hooks": {
+      "ProductGroup": [
+        {
+          "hookClassName": "Sbz\\\\HypAtro\\\\Listeners\\\\ProductGroupInheritance",
+          "order": 10
+        }
+      ]
+    }
+  }
+  
