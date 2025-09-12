@@ -1,11 +1,7 @@
-{
-    "hooks": {
-      "Product": [
-        {
-          "hookClassName": "Sbz\\\\HypAtro\\\\Listeners\\\\ProductGroupInheritance",
-          "order": 10
-        }
-      ]
+[
+    {
+      "hookClassName": "Sbz\\HypAtro\\Listeners\\ProductGroupInheritance",
+      "order": 10
     }
-  }
+  ]
   
