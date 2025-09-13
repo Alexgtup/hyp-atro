@@ -43,25 +43,33 @@ function linkOrCopy(string $src, string $dst): void {
 
 $action = $argv[1] ?? 'install';
 
-$pkgDir     = dirname(__DIR__);           
-$projectDir = dirname($pkgDir, 3);        
-$appSrc    = $pkgDir . '/app/AtroModules/HypAtro';
-$clientSrc = $pkgDir . '/client/modules/hyp-atro';
+$pkgDir     = dirname(__DIR__);
+$projectDir = dirname($pkgDir, 3);
 
-$appDst    = $projectDir . '/app/AtroModules/HypAtro';
-$clientDst = $projectDir . '/client/modules/hyp-atro';
+// old locations (leave as-is if you still ship them)
+$appSrc     = $pkgDir . '/app/AtroModules/HypAtro';
+$clientSrc  = $pkgDir . '/client/modules/hyp-atro';
+
+// NEW: ship metadata as overlay
+$metaSrc    = $pkgDir . '/data/metadata';
+$metaDst    = $projectDir . '/data/metadata/hyp-atro';
+
+$appDst     = $projectDir . '/app/AtroModules/HypAtro';
+$clientDst  = $projectDir . '/client/modules/hyp-atro';
 
 switch ($action) {
     case 'install':
     case 'update':
-        linkOrCopy($appSrc, $appDst);
-        linkOrCopy($clientSrc, $clientDst);
+        if (is_dir($appSrc))    { linkOrCopy($appSrc, $appDst); }
+        if (is_dir($clientSrc)) { linkOrCopy($clientSrc, $clientDst); }
+        if (is_dir($metaSrc))   { linkOrCopy($metaSrc, $metaDst); }
         echo "[hyp-atro] linked to project.\n";
         break;
 
     case 'uninstall':
         rrmdir($appDst);
         rrmdir($clientDst);
+        rrmdir($metaDst);
         echo "[hyp-atro] removed from project.\n";
         break;
 

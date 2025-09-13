@@ -1,0 +1,7 @@
+{
+    "fields": {
+      "panel":     { "type": "varchar", "len": 255 },
+      "sortOrder": { "type": "int" }
+    }
+  }
+  

@@ -1,16 +1,17 @@
 {
-    "relationships": {
+    "links": {
       "attributes": {
         "type": "manyToMany",
         "entity": "Attribute",
         "relationName": "ProductGroupAttribute",
         "audited": true,
         "relationFields": ["panel", "sortOrder"]
-      },
-      "products": {
-        "type": "manyToMany",
-        "entity": "Product",
-        "relationName": "ProductProductGroup"
+      }
+    },
+    "fields": {
+      "attributes": {
+        "type": "linkMultiple",
+        "link": "attributes"
       }
     }
   }

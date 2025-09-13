@@ -1,11 +1,5 @@
 {
-  "relationships": {
-    "productGroups": {
-      "type": "manyToMany",
-      "entity": "ProductGroup",
-      "relationName": "ProductProductGroup",
-      "audited": true
-    },
+  "links": {
     "attributes": {
       "relationFields": [
         "isInherited",
@@ -14,6 +8,12 @@
         "panel",
         "sortOrder"
       ]
+    }
+  },
+  "fields": {
+    "attributes": {
+      "type": "linkMultiple",
+      "link": "attributes"
     }
   }
 }

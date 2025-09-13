@@ -1,0 +1,14 @@
+{
+    "fields": {
+      "productGroups": { "type": "linkMultiple", "entity": "ProductGroup" }
+    },
+    "links": {
+      "productGroups": {
+        "type": "manyMany",
+        "entity": "ProductGroup",
+        "relationName": "ProductGroupAttribute",
+        "audited": true
+      }
+    }
+  }
+  

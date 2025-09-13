@@ -5,13 +5,19 @@
   "type": "library",
   "autoload": {
     "psr-4": {
-      "Sbz\\HypAtro\\": "app/AtroModules/HypAtro/"
+      "Sbz\\HypAtro\\": "app/"
     }
   },
   "scripts": {
-    "post-install-cmd": ["@php vendor/sbz/hyp-atro/tools/install.php install"],
-    "post-update-cmd":  ["@php vendor/sbz/hyp-atro/tools/install.php update"],
-    "pre-uninstall-cmd":["@php vendor/sbz/hyp-atro/tools/install.php uninstall || true"]
+    "post-install-cmd": [
+      "@php vendor/sbz/hyp-atro/tools/install.php install"
+    ],
+    "post-update-cmd": [
+      "@php vendor/sbz/hyp-atro/tools/install.php update"
+    ],
+    "pre-uninstall-cmd": [
+      "@php vendor/sbz/hyp-atro/tools/install.php uninstall || true"
+    ]
   },
   "minimum-stability": "dev",
   "prefer-stable": true
