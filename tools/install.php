@@ -46,9 +46,13 @@ $action = $argv[1] ?? 'install';
 $pkgDir     = dirname(__DIR__);
 $projectDir = dirname($pkgDir, 3);
 
-// old locations (leave as-is if you still ship them)
-$appSrc     = $pkgDir . '/app/AtroModules/HypAtro';
+// исходники берём из vendor/sbz/hyp-atro/app (плоско)
+$appSrc     = $pkgDir . '/app';
+// кладём их в проект под ожидаемый Atro-путь,
+$appDst     = $projectDir . '/app/AtroModules/HypAtro';
+
 $clientSrc  = $pkgDir . '/client/modules/hyp-atro';
+$clientDst  = $projectDir . '/client/modules/hyp-atro';
 
 // NEW: ship metadata as overlay
 $metaSrc    = $pkgDir . '/data/metadata';
